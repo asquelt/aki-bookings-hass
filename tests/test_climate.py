@@ -174,9 +174,8 @@ async def test_switched_off_it_touches_nothing_and_the_options_are_checked(hass,
 
     assert (await submit(climate_entity=None))["errors"] == {"climate_entity": "thermostat_missing"}
     assert (await submit(climate_heat_below=25.0))["errors"] == {"climate_cool_above": "thresholds_overlap"}
-    assert (await submit(climate_heat_target=26.0))["errors"] == {"base": "targets_cross"}
-    await submit(climate_heat_below=18.5, climate_sensor=None)
+    await submit(climate_heat_below=18.5, climate_heat_target=27.0, climate_sensor=None)  # a target above the cooling threshold is the operator's call
     await hass.async_block_till_done()
     options = entry.options
-    assert options["climate_heat_below"] == 18.5 and options["climate_lead_minutes"] == 30 and options["dry_run"] is True
+    assert options["climate_heat_below"] == 18.5 and options["climate_heat_target"] == 27.0 and options["climate_lead_minutes"] == 30 and options["dry_run"] is True
     assert options["climate_sensor"] == "" and entry.runtime_data.climate.sensor_id is None  # emptied: the thermostat's own reading

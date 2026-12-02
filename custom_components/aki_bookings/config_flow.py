@@ -237,8 +237,6 @@ class AkiBookingsOptionsFlow(OptionsFlow):
                 errors[OPT_CLIMATE_ENTITY] = "thermostat_missing"
             elif user_input[OPT_HEAT_BELOW] >= user_input[OPT_COOL_ABOVE]:
                 errors[OPT_COOL_ABOVE] = "thresholds_overlap"  # every reading would start one or the other
-            elif user_input[OPT_HEAT_TARGET] > user_input[OPT_COOL_ABOVE] or user_input[OPT_COOL_TARGET] < user_input[OPT_HEAT_BELOW]:
-                errors["base"] = "targets_cross"  # heating would end where cooling starts, or the other way round
             if not errors:
                 return self._save(user_input, whole=False)
             options = {**options, **user_input}

@@ -123,8 +123,7 @@
       "bridge_missing": "a74_bridge 0.8.0 or newer is not set up (its preset_status action is missing)",
       "reference_missing": "No such preset in the a74_bridge library",
       "thermostat_missing": "Pick the thermostat before switching this on",
-      "thresholds_overlap": "The cooling threshold must be above the heating threshold",
-      "targets_cross": "The heating target must not be above the cooling threshold, nor the cooling target below the heating threshold"
+      "thresholds_overlap": "The cooling threshold must be above the heating threshold"
     }
   },
   "entity": {

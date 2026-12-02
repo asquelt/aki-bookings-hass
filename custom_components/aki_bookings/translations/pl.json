@@ -123,8 +123,7 @@
       "bridge_missing": "Brak a74_bridge 0.8.0 lub nowszego (nie ma akcji preset_status)",
       "reference_missing": "Nie ma takiego presetu w bibliotece a74_bridge",
       "thermostat_missing": "Wybierz termostat, zanim to włączysz",
-      "thresholds_overlap": "Próg chłodzenia musi być wyższy niż próg grzania",
-      "targets_cross": "Cel grzania nie może być wyższy niż próg chłodzenia, a cel chłodzenia niższy niż próg grzania"
+      "thresholds_overlap": "Próg chłodzenia musi być wyższy niż próg grzania"
     }
   },
   "entity": {
