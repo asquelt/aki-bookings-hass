@@ -29,5 +29,6 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: AkiConf
         "dry_codes": c.dry_codes,
         "revoked": sorted(c.revoked),
         "pending_reports": c.reports,
+        "climate": {"decided": c.climate.decided, "last": c.climate.last} if c.climate else None,
         "recordings": {"journal": c.recordings.journal, "register": c.recordings.register, "last_error": c.recordings.last_error} if c.recordings else None,
     }, REDACT)

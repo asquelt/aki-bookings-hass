@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # Matter allows 10 characters for a user name, but the Aqara U200 keeps only 9 ("RES-FZKBEP" came
 # back as "RES-FZKBE\x00"), so the name is "R-" plus the 6-character ref: 8 characters.
@@ -165,6 +165,25 @@ def preset_booking(bookings: list[Booking], now: datetime) -> Booking | None:
     if coming:
         return min(coming, key=lambda b: b.start)
     return max(inside, key=lambda b: b.end) if inside else None
+
+
+# ---- climate before a session ------------------------------------------------------------------
+
+HEAT, COOL = "heat", "cool"
+
+
+def precondition_booking(bookings: list[Booking], now: datetime, lead: timedelta) -> Booking | None:
+    """The confirmed booking that starts within `lead` from now, if any (the earliest one)."""
+    return next((b for b in bookings if b.confirmed and b.start - lead <= now < b.start), None)
+
+
+def precondition_mode(temperature: float, heat_below: float, cool_above: float) -> str | None:
+    """Heat a room colder than `heat_below`, cool one warmer than `cool_above`, else leave it alone."""
+    if temperature < heat_below:
+        return HEAT
+    if temperature > cool_above:
+        return COOL
+    return None
 
 
 # ---- lock users -------------------------------------------------------------------------------

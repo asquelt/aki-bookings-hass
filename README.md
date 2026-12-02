@@ -75,6 +75,7 @@ One device, "Rezerwacje studia":
 | Calendar | on during a session | one event per confirmed booking |
 | Recordings (sensor) | sessions that still need something | see [Recordings](#recordings) |
 | Client preset (sensor) | the preset put on the cameras for the client who is in, or `none` | `enabled`, `reference`, `ref`, `state` (`opening`, `open`, `failed`), `created`, `waiting`, `error`, `last` (how the previous client's preset was closed) |
+| Climate before session (sensor) | what was done for the booking about to start: `waiting`, `heat`, `cool`, `not_needed`, `failed`, or `idle` | `enabled`, `thermostat`, `temperature_sensor`, `lead_minutes`, `no_show_minutes`, the four thresholds and targets, `ref`, `temperature`, `target`, `waiting`, `error`, `last` (the latest finished decision, with its `outcome`) |
 | Recording opt-in (switch) | the choice of the booking whose code window is open; unavailable otherwise | `id`, `ref`, `recording_status`. Made for the studio kiosk: turning it writes the choice to the booking system, which refuses once the upload has started |
 
 `code_status` is one of `none`, `scheduled`, `pending`, `applied`, `failed`, `revoked`, `removed`.
@@ -207,6 +208,39 @@ Events: `aki_bookings_preset_loaded` (`ref`, `preset`, `created`, `reference`),
 `aki_bookings_preset_saved` (`ref`, `preset`, `cameras`, `skipped`), `aki_bookings_preset_failed`.
 
 Switching the option on while a client is in loads their preset at once, which reboots the cameras.
+
+## Climate before a session
+
+Off by default; switch it on under Configure → Climate before a session and pick the thermostat.
+
+- **30 minutes before a confirmed booking starts** the room temperature is read once. Below 19 °C the
+  thermostat is set to heat with a target of 24 °C; above 24 °C to cool with a target of 20 °C.
+  In between nothing is touched.
+- The decision is taken **once per booking**. What is set by hand afterwards stays.
+- While another client's session is in progress nothing is changed; the check waits until it ends.
+- The temperature comes from `sensor.temperatura_studio_temperatura` by default. With the field
+  emptied (or where that sensor does not exist) the thermostat's own reading is used.
+- A thermostat call that fails is tried three times, a minute apart. A window that passes without a
+  reading or with the thermostat unavailable is reported: event `aki_bookings_climate_failed`.
+- **Nobody came.** What the integration switched on, it switches off again when, 30 minutes after
+  the start, the door lock has not been opened and recording mode has not been switched on since
+  the decision. A booking cancelled in the meantime switches it off at once. The lock is the witness
+  because the room's presence sensors are without power while the studio is closed; with the lock
+  unavailable nothing is switched off. A thermostat that somebody changed to another mode is left alone.
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| Prepare the temperature before sessions | off | |
+| Thermostat | | A `climate` entity with the `heat` and `cool` modes |
+| Temperature sensor | `sensor.temperatura_studio_temperatura` | Empty: the thermostat's reading |
+| How long before the session | 30 min | |
+| Heat when below / heat to | 19 °C / 24 °C | |
+| Cool when above / cool to | 24 °C / 20 °C | |
+| Switch off again when nobody comes, after | 30 min | From the session's start; 0 never switches off |
+
+Events: `aki_bookings_climate_started` (`ref`, `mode`, `temperature`, `target`),
+`aki_bookings_climate_stopped` (`ref`, `mode`, `reason`: `no_show` or `cancelled`),
+`aki_bookings_climate_failed` (`ref`, `error`). All three appear in the logbook.
 
 ## Development
 

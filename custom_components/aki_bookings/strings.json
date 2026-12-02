@@ -43,7 +43,8 @@
         "menu_options": {
           "codes": "Door codes",
           "recordings": "Recordings",
-          "presets": "Camera presets"
+          "presets": "Camera presets",
+          "climate": "Climate before a session"
         }
       },
       "codes": {
@@ -94,13 +95,36 @@
         "data_description": {
           "preset_reference": "A name from the a74_bridge preset library. Also loaded for bookings without an entity name."
         }
+      },
+      "climate": {
+        "title": "Climate before a session",
+        "description": "Some time before a confirmed booking starts, the room temperature is read once. Colder than the heating threshold: the thermostat is set to heat. Warmer than the cooling threshold: to cool. In between nothing is touched. It is decided once per booking, so what you set by hand afterwards stays. While another client's session is in progress nothing is changed; the check waits until it ends. What was switched on is switched off again when nobody comes or the booking is cancelled.",
+        "data": {
+          "climate_enabled": "Prepare the temperature before sessions",
+          "climate_entity": "Thermostat",
+          "climate_sensor": "Temperature sensor",
+          "climate_lead_minutes": "How long before the session",
+          "climate_heat_below": "Heat when below",
+          "climate_heat_target": "Heat to",
+          "climate_cool_above": "Cool when above",
+          "climate_cool_target": "Cool to",
+          "climate_no_show_minutes": "Switch off again when nobody comes, after"
+        },
+        "data_description": {
+          "climate_entity": "Must offer the heat and cool modes",
+          "climate_sensor": "Empty: the thermostat's own reading. Default: sensor.temperatura_studio_temperatura",
+          "climate_no_show_minutes": "Counted from the session's start. Nobody came means: the door lock was not opened and recording mode was not switched on. A cancelled booking switches it off at once. 0: never switch off. A thermostat changed by hand in the meantime is left alone."
+        }
       }
     },
     "error": {
       "storage_incomplete": "Fill in the endpoint, the bucket and both keys before switching the pipeline on",
       "storage_refused": "The storage refused the keys or cannot be reached",
       "bridge_missing": "a74_bridge 0.8.0 or newer is not set up (its preset_status action is missing)",
-      "reference_missing": "No such preset in the a74_bridge library"
+      "reference_missing": "No such preset in the a74_bridge library",
+      "thermostat_missing": "Pick the thermostat before switching this on",
+      "thresholds_overlap": "The cooling threshold must be above the heating threshold",
+      "targets_cross": "The heating target must not be above the cooling threshold, nor the cooling target below the heating threshold"
     }
   },
   "entity": {
@@ -122,6 +146,9 @@
       },
       "client_preset": {
         "name": "Client preset"
+      },
+      "climate": {
+        "name": "Climate before session"
       }
     },
     "binary_sensor": {

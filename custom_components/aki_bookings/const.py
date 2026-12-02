@@ -23,6 +23,15 @@ OPT_S3_ROOT = "s3_root"
 OPT_DOWNLOAD_DAYS = "download_days"
 OPT_PRESETS_ENABLED = "presets_enabled"
 OPT_PRESET_REFERENCE = "preset_reference"  # a new client's preset starts as a copy of this one
+OPT_CLIMATE_ENABLED = "climate_enabled"
+OPT_CLIMATE_ENTITY = "climate_entity"
+OPT_CLIMATE_SENSOR = "climate_sensor"  # empty: the thermostat's own current_temperature
+OPT_CLIMATE_LEAD = "climate_lead_minutes"
+OPT_CLIMATE_NO_SHOW = "climate_no_show_minutes"  # 0: never switch the thermostat off again
+OPT_HEAT_BELOW = "climate_heat_below"
+OPT_HEAT_TARGET = "climate_heat_target"
+OPT_COOL_ABOVE = "climate_cool_above"
+OPT_COOL_TARGET = "climate_cool_target"
 OPT_DELETE_SOURCES = "delete_sources"  # after a verified upload, remove the files from the cards and the console disk
 
 DEFAULT_URL = "https://pero.ro"
@@ -32,6 +41,13 @@ DEFAULT_GUARD = "input_boolean.tryb_nagrywania"  # on = a take is being recorded
 DEFAULT_S3_ROOT = "nagrania"
 DEFAULT_DOWNLOAD_DAYS = 7  # also the longest a signed link can live
 DEFAULT_PRESET_REFERENCE = "checklista-4k25-pp11"
+DEFAULT_CLIMATE_LEAD = 30  # min before the session starts
+DEFAULT_CLIMATE_SENSOR = "sensor.temperatura_studio_temperatura"
+DEFAULT_CLIMATE_NO_SHOW = 30  # min after the start without anybody coming in: switch the thermostat off again
+DEFAULT_HEAT_BELOW = 19.0  # °C: colder than this, heat ...
+DEFAULT_HEAT_TARGET = 24.0  # ... to this
+DEFAULT_COOL_ABOVE = 24.0  # °C: warmer than this, cool ...
+DEFAULT_COOL_TARGET = 20.0  # ... to this
 DEFAULT_DRY_RUN = True  # a fresh install touches neither the lock nor the booking system
 
 WINDOW_BACK_H = 3  # the feed filters by session overlap; valid_to can trail the session by up to 2 h
@@ -58,6 +74,9 @@ EVENT_SRC_FAILED = f"{DOMAIN}_recordings_sources_failed"
 EVENT_PRESET_LOADED = f"{DOMAIN}_preset_loaded"
 EVENT_PRESET_SAVED = f"{DOMAIN}_preset_saved"
 EVENT_PRESET_FAILED = f"{DOMAIN}_preset_failed"
+EVENT_CLIMATE_STARTED = f"{DOMAIN}_climate_started"
+EVENT_CLIMATE_FAILED = f"{DOMAIN}_climate_failed"
+EVENT_CLIMATE_STOPPED = f"{DOMAIN}_climate_stopped"
 
 SERVICE_SYNC_NOW = "sync_now"
 SERVICE_RECONCILE_LOCK = "reconcile_lock"

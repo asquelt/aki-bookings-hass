@@ -17,20 +17,36 @@ from .const import (
     CONF_SITE_TOKEN,
     CONF_TOKEN,
     CONF_URL,
+    DEFAULT_CLIMATE_LEAD,
+    DEFAULT_CLIMATE_NO_SHOW,
+    DEFAULT_CLIMATE_SENSOR,
+    DEFAULT_COOL_ABOVE,
+    DEFAULT_COOL_TARGET,
     DEFAULT_DOWNLOAD_DAYS,
     DEFAULT_DRY_RUN,
     DEFAULT_GUARD,
+    DEFAULT_HEAT_BELOW,
+    DEFAULT_HEAT_TARGET,
     DEFAULT_PRESET_REFERENCE,
     DEFAULT_S3_ROOT,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SLOT_LIMIT,
     DEFAULT_URL,
     DOMAIN,
+    OPT_CLIMATE_ENABLED,
+    OPT_CLIMATE_ENTITY,
+    OPT_CLIMATE_LEAD,
+    OPT_CLIMATE_NO_SHOW,
+    OPT_CLIMATE_SENSOR,
+    OPT_COOL_ABOVE,
+    OPT_COOL_TARGET,
     OPT_DELETE_SOURCES,
     OPT_DOWNLOAD_DAYS,
     OPT_DRY_RUN,
     OPT_DRY_RUN_REPORT,
     OPT_GUARD,
+    OPT_HEAT_BELOW,
+    OPT_HEAT_TARGET,
     OPT_PRESET_REFERENCE,
     OPT_PRESETS_ENABLED,
     OPT_REC_ENABLED,
@@ -121,11 +137,11 @@ class AkiBookingsConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class AkiBookingsOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["codes", "recordings", "presets"])
+        return self.async_show_menu(step_id="init", menu_options=["codes", "recordings", "presets", "climate"])
 
-    def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult:
+    def _save(self, user_input: dict[str, Any], whole: bool = True) -> ConfigFlowResult:
         """Each step edits its own part; the other part of the options stays as it was."""
-        clean = {k: (int(v) if isinstance(v, float) else v) for k, v in user_input.items()}
+        clean = {k: (int(v) if whole and isinstance(v, float) else v) for k, v in user_input.items()}
         return self.async_create_entry(data={**self.config_entry.options, **clean})
 
     async def async_step_codes(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -208,3 +224,50 @@ class AkiBookingsOptionsFlow(OptionsFlow):
             vol.Required(OPT_PRESET_REFERENCE, default=options.get(OPT_PRESET_REFERENCE, DEFAULT_PRESET_REFERENCE)): selector.TextSelector(),
         })
         return self.async_show_form(step_id="presets", data_schema=schema, errors=errors)
+
+    async def async_step_climate(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        options = self.config_entry.options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            for key in (OPT_CLIMATE_LEAD, OPT_CLIMATE_NO_SHOW):
+                user_input[key] = int(user_input[key])
+            for key in (OPT_CLIMATE_ENTITY, OPT_CLIMATE_SENSOR):
+                user_input.setdefault(key, "")  # an emptied entity field is left out of the input: store it as empty
+            if user_input[OPT_CLIMATE_ENABLED] and not user_input.get(OPT_CLIMATE_ENTITY):
+                errors[OPT_CLIMATE_ENTITY] = "thermostat_missing"
+            elif user_input[OPT_HEAT_BELOW] >= user_input[OPT_COOL_ABOVE]:
+                errors[OPT_COOL_ABOVE] = "thresholds_overlap"  # every reading would start one or the other
+            elif user_input[OPT_HEAT_TARGET] > user_input[OPT_COOL_ABOVE] or user_input[OPT_COOL_TARGET] < user_input[OPT_HEAT_BELOW]:
+                errors["base"] = "targets_cross"  # heating would end where cooling starts, or the other way round
+            if not errors:
+                return self._save(user_input, whole=False)
+            options = {**options, **user_input}
+
+        def entity(key: str, default: str | None = None) -> dict:
+            return {"description": {"suggested_value": options.get(key, default) or None}}
+
+        def degrees(key: str, default: float) -> dict:
+            return {
+                vol.Required(key, default=options.get(key, default)): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=5, max=35, step=0.5, unit_of_measurement="°C", mode=selector.NumberSelectorMode.BOX)
+                )
+            }
+
+        schema = vol.Schema({
+            vol.Required(OPT_CLIMATE_ENABLED, default=options.get(OPT_CLIMATE_ENABLED, False)): selector.BooleanSelector(),
+            vol.Optional(OPT_CLIMATE_ENTITY, **entity(OPT_CLIMATE_ENTITY)): selector.EntitySelector(selector.EntitySelectorConfig(domain="climate")),
+            vol.Optional(OPT_CLIMATE_SENSOR, **entity(OPT_CLIMATE_SENSOR, DEFAULT_CLIMATE_SENSOR)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="temperature")
+            ),
+            vol.Required(OPT_CLIMATE_LEAD, default=options.get(OPT_CLIMATE_LEAD, DEFAULT_CLIMATE_LEAD)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=5, max=180, step=5, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
+            ),
+            **degrees(OPT_HEAT_BELOW, DEFAULT_HEAT_BELOW),
+            **degrees(OPT_HEAT_TARGET, DEFAULT_HEAT_TARGET),
+            **degrees(OPT_COOL_ABOVE, DEFAULT_COOL_ABOVE),
+            **degrees(OPT_COOL_TARGET, DEFAULT_COOL_TARGET),
+            vol.Required(OPT_CLIMATE_NO_SHOW, default=options.get(OPT_CLIMATE_NO_SHOW, DEFAULT_CLIMATE_NO_SHOW)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=240, step=5, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
+            ),
+        })
+        return self.async_show_form(step_id="climate", data_schema=schema, errors=errors)

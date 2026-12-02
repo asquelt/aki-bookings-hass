@@ -25,6 +25,7 @@ from .const import (
     SERVICE_SYNC_NOW,
 )
 from .coordinator import BookingCoordinator
+from .precondition import ClimateManager
 from .presets import PresetManager
 from .recorder import RecordingManager
 
@@ -127,6 +128,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: AkiConfigEntry) -> bool:
     coordinator.presets = PresetManager(hass, entry, coordinator)
     await coordinator.presets.async_start()
     entry.async_on_unload(coordinator.presets.async_stop)
+    coordinator.climate = ClimateManager(hass, entry, coordinator)
+    await coordinator.climate.async_start()
+    entry.async_on_unload(coordinator.climate.async_stop)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -146,3 +150,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: AkiConfigEntry) -> None
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.recordings").async_remove()
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.presets").async_remove()
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.climate").async_remove()

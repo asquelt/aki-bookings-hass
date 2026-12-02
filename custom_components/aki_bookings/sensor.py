@@ -25,6 +25,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AkiConfigEntry, async_ad
         LastSyncSensor(coordinator),
         RecordingsSensor(coordinator),
         ClientPresetSensor(coordinator),
+        ClimateSensor(coordinator),
     ])
 
 
@@ -170,5 +171,39 @@ class ClientPresetSensor(AkiEntity, SensorEntity):
             "created": current.get("created"),
             "waiting": current.get("waiting"),
             "error": current.get("error"),
+            "last": manager.last,
+        }
+
+
+class ClimateSensor(AkiEntity, SensorEntity):
+    """What was done to the studio's temperature for the booking about to start, or `idle`."""
+
+    def __init__(self, coordinator: BookingCoordinator) -> None:
+        super().__init__(coordinator, "climate")
+
+    @property
+    def native_value(self) -> str:
+        manager = self.coordinator.climate
+        record = manager.record(dt_util.utcnow()) if manager and manager.enabled else None
+        return record["state"] if record else "idle"
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        manager = self.coordinator.climate
+        if manager is None:
+            return {}
+        record = (manager.record(dt_util.utcnow()) if manager.enabled else None) or {}
+        return {
+            "enabled": manager.enabled,
+            "thermostat": manager.entity_id,
+            "temperature_sensor": manager.sensor_id,
+            "no_show_minutes": int(manager.no_show.total_seconds() // 60) if manager.no_show else 0,
+            "lead_minutes": int(manager.lead.total_seconds() // 60),
+            **manager.settings,
+            "ref": record.get("ref"),
+            "temperature": record.get("temperature"),
+            "target": record.get("target"),
+            "waiting": record.get("waiting"),
+            "error": record.get("error"),
             "last": manager.last,
         }

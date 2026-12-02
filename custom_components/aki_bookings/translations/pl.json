@@ -43,7 +43,8 @@
         "menu_options": {
           "codes": "Kody do drzwi",
           "recordings": "Nagrania",
-          "presets": "Presety kamer"
+          "presets": "Presety kamer",
+          "climate": "Temperatura przed sesją"
         }
       },
       "codes": {
@@ -94,13 +95,36 @@
         "data_description": {
           "preset_reference": "Nazwa z biblioteki presetów a74_bridge. Wczytywany też dla rezerwacji bez nazwy podmiotu."
         }
+      },
+      "climate": {
+        "title": "Temperatura przed sesją",
+        "description": "Na pewien czas przed startem potwierdzonej rezerwacji temperatura w studiu jest odczytywana jeden raz. Poniżej progu grzania termostat jest przełączany na grzanie, powyżej progu chłodzenia na chłodzenie. Pomiędzy progami nic się nie zmienia. Decyzja zapada raz na rezerwację, więc późniejsze ręczne ustawienia zostają. Gdy trwa sesja innego klienta, nic nie jest zmieniane; sprawdzenie czeka na jej koniec. To, co zostało włączone, jest wyłączane z powrotem, gdy nikt nie przyjdzie albo rezerwacja zostanie anulowana.",
+        "data": {
+          "climate_enabled": "Przygotuj temperaturę przed sesjami",
+          "climate_entity": "Termostat",
+          "climate_sensor": "Czujnik temperatury",
+          "climate_lead_minutes": "Ile przed sesją",
+          "climate_heat_below": "Grzej, gdy poniżej",
+          "climate_heat_target": "Grzej do",
+          "climate_cool_above": "Chłodź, gdy powyżej",
+          "climate_cool_target": "Chłodź do",
+          "climate_no_show_minutes": "Wyłącz z powrotem, gdy nikt nie przyjdzie, po"
+        },
+        "data_description": {
+          "climate_entity": "Musi mieć tryby heat i cool",
+          "climate_sensor": "Puste: odczyt samego termostatu. Domyślnie: sensor.temperatura_studio_temperatura",
+          "climate_no_show_minutes": "Liczone od startu sesji. Nikt nie przyszedł, czyli: zamek w drzwiach nie został otwarty i tryb nagrywania nie został włączony. Anulowana rezerwacja wyłącza od razu. 0: nigdy nie wyłączaj. Termostat przestawiony w międzyczasie ręcznie zostaje bez zmian."
+        }
       }
     },
     "error": {
       "storage_incomplete": "Uzupełnij adres, bucket i oba klucze, zanim włączysz obsługę nagrań",
       "storage_refused": "Magazyn odrzucił klucze albo jest nieosiągalny",
       "bridge_missing": "Brak a74_bridge 0.8.0 lub nowszego (nie ma akcji preset_status)",
-      "reference_missing": "Nie ma takiego presetu w bibliotece a74_bridge"
+      "reference_missing": "Nie ma takiego presetu w bibliotece a74_bridge",
+      "thermostat_missing": "Wybierz termostat, zanim to włączysz",
+      "thresholds_overlap": "Próg chłodzenia musi być wyższy niż próg grzania",
+      "targets_cross": "Cel grzania nie może być wyższy niż próg chłodzenia, a cel chłodzenia niższy niż próg grzania"
     }
   },
   "entity": {
@@ -122,6 +146,9 @@
       },
       "client_preset": {
         "name": "Preset klienta"
+      },
+      "climate": {
+        "name": "Temperatura przed sesją"
       }
     },
     "binary_sensor": {
