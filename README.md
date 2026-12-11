@@ -155,7 +155,7 @@ The register behind this holds no client data: booking id, ref, times, the choic
 | --- | --- | --- |
 | Recording pipeline | off | The journal is kept either way |
 | Recording-mode entity | `input_boolean.tryb_nagrywania` | On while a take is recorded |
-| Storage endpoint, bucket, keys | | Read, write and delete rights on the bucket the bridges upload to |
+| Storage endpoint, bucket, keys | | Read, write and delete rights on the bucket. With a74_bridge ≥ 0.9.0 and bridges ≥ 0.6.0 this is the only place the storage is configured: every upload request carries the bucket and keys to the bridge, which uses them for that job only. Older bridges upload to their own `A74_MEDIA_REMOTE`, which must then be the same bucket |
 | Folder in the bucket | `nagrania` | Each booking gets `<folder>/<ref>-<random>` |
 | Public download address | | Optional: the bucket's public address (an R2 custom domain such as `https://peroro.download`). Set: the client gets plain links there instead of signed ones; whoever has a link can download until the folder is deleted, so the random folder name (128 bits) is the only protection. Empty: signed links that expire by themselves |
 | Days to download | 7 | Signed links cannot live longer; with a public address the deletion after this time is what ends the access |

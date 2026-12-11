@@ -534,3 +534,15 @@ async def test_with_a_public_address_the_client_gets_plain_links_on_it(hass, ent
     await hass.async_block_till_done(wait_background_tasks=True)
     await minutes(hass, freezer, 2)
     assert not [k for k in store.objects if k.startswith(prefix)]
+
+
+async def test_the_bridges_get_the_same_storage_the_integration_uses(hass, entry, lock, feed, bridges, store):
+    feed.set([])
+    await start(hass, entry)
+    assert hass.data["a74_bridge_storage"]() == {"endpoint": "https://store.test", "bucket": "bucket", "access_key": "key", "secret_key": "secret"}
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert "a74_bridge_storage" not in hass.data  # nothing of ours stays behind
+
+    await start(hass, entry, {**OPTIONS, "recordings_enabled": False})
+    assert hass.data["a74_bridge_storage"]() is None  # recordings off: the bridges keep their own storage

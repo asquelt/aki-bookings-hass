@@ -25,6 +25,7 @@ from homeassistant.util import dt as dt_util
 from . import recordings as rec
 from .api import ApiError, iso
 from .const import (
+    BRIDGE_STORAGE,
     DEFAULT_DOWNLOAD_DAYS,
     DEFAULT_GUARD,
     DEFAULT_S3_ROOT,
@@ -122,6 +123,14 @@ class RecordingManager:
             raise S3Error("storage is not configured: " + ", ".join(missing))
         return S3(async_get_clientsession(self.hass), self._opt(OPT_S3_ENDPOINT), self._opt(OPT_S3_BUCKET), self._opt(OPT_S3_KEY), self._opt(OPT_S3_SECRET))
 
+    def _bridge_storage(self) -> dict | None:
+        """What the bridges upload to: the same bucket and keys this integration verifies, signs and deletes with.
+        a74_bridge calls this for every upload and passes it on in the request, so the bridges need no storage
+        settings of their own and cannot drift to another bucket."""
+        if not self.enabled or not all(self._opt(k) for k in (OPT_S3_ENDPOINT, OPT_S3_BUCKET, OPT_S3_KEY, OPT_S3_SECRET)):
+            return None
+        return {"endpoint": self._opt(OPT_S3_ENDPOINT), "bucket": self._opt(OPT_S3_BUCKET), "access_key": self._opt(OPT_S3_KEY), "secret_key": self._opt(OPT_S3_SECRET)}
+
     # ---- lifecycle ----------------------------------------------------------------------------
 
     async def async_start(self) -> None:
@@ -135,12 +144,15 @@ class RecordingManager:
         if self.guard_entity:
             self._unsubs.append(async_track_state_change_event(self.hass, [self.guard_entity], self._guard_changed))
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, TICK))
+        self.hass.data[BRIDGE_STORAGE] = self._bridge_storage
 
     @callback
     def async_stop(self) -> None:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+        if self.hass.data.get(BRIDGE_STORAGE) == self._bridge_storage:
+            self.hass.data.pop(BRIDGE_STORAGE)
 
     async def _save(self) -> None:
         await self._store.async_save({

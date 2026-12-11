@@ -35,6 +35,8 @@ OPT_COOL_ABOVE = "climate_cool_above"
 OPT_COOL_TARGET = "climate_cool_target"
 OPT_DELETE_SOURCES = "delete_sources"  # after a verified upload, remove the files from the cards and the console disk
 
+BRIDGE_STORAGE = "a74_bridge_storage"  # hass.data key a74_bridge (>= 0.9.0) reads: a callable returning the upload storage
+
 DEFAULT_URL = "https://pero.ro"
 DEFAULT_SCAN_INTERVAL = 300  # s
 DEFAULT_SLOT_LIMIT = 8  # of the lock's 10 Matter users; the rest stay free for hand-made codes
