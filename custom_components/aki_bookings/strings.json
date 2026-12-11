@@ -78,7 +78,7 @@
         },
         "data_description": {
           "guard_entity": "On while a take is being recorded. Its changes make the take journal; uploads never run while it is on.",
-          "s3_endpoint": "For Cloudflare R2: https://<account id>.r2.cloudflarestorage.com",
+          "s3_endpoint": "For Cloudflare R2: https://ACCOUNT-ID.r2.cloudflarestorage.com",
           "s3_access_key": "Leave empty to keep the stored key",
           "s3_secret_key": "Leave empty to keep the stored key",
           "s3_root": "Each booking gets its own subfolder with a random part",

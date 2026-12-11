@@ -78,7 +78,7 @@
         },
         "data_description": {
           "guard_entity": "Włączona, gdy trwa ujęcie. Jej zmiany tworzą dziennik ujęć; wysyłka nigdy nie działa, gdy jest włączona.",
-          "s3_endpoint": "Dla Cloudflare R2: https://<id konta>.r2.cloudflarestorage.com",
+          "s3_endpoint": "Dla Cloudflare R2: https://ID-KONTA.r2.cloudflarestorage.com",
           "s3_access_key": "Puste pole zostawia zapisany klucz",
           "s3_secret_key": "Puste pole zostawia zapisany klucz",
           "s3_root": "Każda rezerwacja dostaje własny podkatalog z losowym składnikiem",
