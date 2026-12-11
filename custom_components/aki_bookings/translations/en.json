@@ -72,6 +72,7 @@
           "s3_access_key": "Access key ID",
           "s3_secret_key": "Secret access key",
           "s3_root": "Folder in the bucket",
+          "public_url": "Public download address",
           "download_days": "Days to download",
           "delete_sources": "Delete from the cards and the console disk after upload"
         },
@@ -81,7 +82,8 @@
           "s3_access_key": "Leave empty to keep the stored key",
           "s3_secret_key": "Leave empty to keep the stored key",
           "s3_root": "Each booking gets its own subfolder with a random part",
-          "download_days": "After that the files are deleted from the bucket. Signed links cannot live longer than 7 days.",
+          "public_url": "Optional. The bucket's public address (an R2 custom domain), for example https://peroro.download. When set, the client gets plain links on this address instead of signed ones: anyone who has a link can download until the booking's folder is deleted, so the random folder name is the only protection. Leave empty for signed links that expire by themselves.",
+          "download_days": "After that the files are deleted from the bucket. Signed links cannot live longer than 7 days; with a public address the deletion is what ends the access.",
           "delete_sources": "Once every file of a session is in the bucket with the right size and the link is reported, its files are removed from the camera cards and the console disk. Only those files; nothing is formatted."
         }
       },
@@ -120,6 +122,7 @@
     "error": {
       "storage_incomplete": "Fill in the endpoint, the bucket and both keys before switching the pipeline on",
       "storage_refused": "The storage refused the keys or cannot be reached",
+      "public_url_invalid": "The public download address must be an https:// address without a query",
       "bridge_missing": "a74_bridge 0.8.0 or newer is not set up (its preset_status action is missing)",
       "reference_missing": "No such preset in the a74_bridge library",
       "thermostat_missing": "Pick the thermostat before switching this on",

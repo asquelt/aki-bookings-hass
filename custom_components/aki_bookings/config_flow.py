@@ -49,6 +49,7 @@ from .const import (
     OPT_HEAT_TARGET,
     OPT_PRESET_REFERENCE,
     OPT_PRESETS_ENABLED,
+    OPT_PUBLIC_URL,
     OPT_REC_ENABLED,
     OPT_S3_BUCKET,
     OPT_S3_ENDPOINT,
@@ -170,8 +171,13 @@ class AkiBookingsOptionsFlow(OptionsFlow):
                     user_input[key] = options[key]
             if user_input.get(OPT_S3_ENDPOINT):
                 user_input[OPT_S3_ENDPOINT] = user_input[OPT_S3_ENDPOINT].strip().rstrip("/")
+            # An emptied field must overwrite the stored address, or the links would stay on the old domain.
+            user_input[OPT_PUBLIC_URL] = (user_input.get(OPT_PUBLIC_URL) or "").strip().rstrip("/")
             have = [bool(user_input.get(k)) for k in (OPT_S3_ENDPOINT, OPT_S3_BUCKET, OPT_S3_KEY, OPT_S3_SECRET)]
-            if user_input.get(OPT_REC_ENABLED) and not all(have):
+            public = urlparse(user_input[OPT_PUBLIC_URL])
+            if user_input[OPT_PUBLIC_URL] and (public.scheme != "https" or not public.netloc or public.query or public.fragment):
+                errors["base"] = "public_url_invalid"
+            elif user_input.get(OPT_REC_ENABLED) and not all(have):
                 errors["base"] = "storage_incomplete"
             elif all(have):
                 try:
@@ -194,6 +200,7 @@ class AkiBookingsOptionsFlow(OptionsFlow):
             vol.Optional(OPT_S3_KEY): PASSWORD,
             vol.Optional(OPT_S3_SECRET): PASSWORD,
             vol.Required(OPT_S3_ROOT, default=options.get(OPT_S3_ROOT, DEFAULT_S3_ROOT)): selector.TextSelector(),
+            vol.Optional(OPT_PUBLIC_URL, **text(OPT_PUBLIC_URL)): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.URL)),
             vol.Required(OPT_DOWNLOAD_DAYS, default=options.get(OPT_DOWNLOAD_DAYS, DEFAULT_DOWNLOAD_DAYS)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=1, max=7, step=1, mode=selector.NumberSelectorMode.BOX)
             ),

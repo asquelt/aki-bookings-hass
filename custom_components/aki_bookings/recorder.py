@@ -41,6 +41,7 @@ from .const import (
     OPT_DELETE_SOURCES,
     OPT_DOWNLOAD_DAYS,
     OPT_GUARD,
+    OPT_PUBLIC_URL,
     OPT_REC_ENABLED,
     OPT_S3_BUCKET,
     OPT_S3_ENDPOINT,
@@ -49,7 +50,7 @@ from .const import (
     OPT_S3_SECRET,
 )
 from .planner import parse_bookings
-from .s3 import S3, S3Error
+from .s3 import public_link, S3, S3Error
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -101,6 +102,15 @@ class RecordingManager:
     @property
     def download_days(self) -> int:
         return max(1, min(7, int(self._opt(OPT_DOWNLOAD_DAYS, DEFAULT_DOWNLOAD_DAYS))))
+
+    @property
+    def public_url(self) -> str:
+        return str(self._opt(OPT_PUBLIC_URL, "") or "").strip().rstrip("/")
+
+    def _link(self, s3: S3, key: str, seconds: int, now: datetime) -> str:
+        """The client's link to one object. With a public address the object is open to whoever has the link until the
+        folder is deleted (the random folder name is the only secret); without one the link is signed and expires."""
+        return public_link(self.public_url, key) if self.public_url else s3.presign_get(key, seconds, now)
 
     @property
     def delete_sources(self) -> bool:
@@ -372,7 +382,7 @@ class RecordingManager:
                         e["state"], e["stalled"] = rec.ST_UPLOADING, 0
                         e["sent_before"] = sum(1 for f in e.get("files") or [] if f["state"] == rec.F_SENT)
                         if not e.get("prefix"):  # kept across a retry, so files already in the bucket are not sent twice
-                            e["prefix"] = f"{self._opt(OPT_S3_ROOT, DEFAULT_S3_ROOT)}/{e['ref']}-{secrets.token_hex(8)}"
+                            e["prefix"] = f"{self._opt(OPT_S3_ROOT, DEFAULT_S3_ROOT)}/{e['ref']}-{secrets.token_hex(16)}"
                     else:
                         sent = sum(1 for f in e["files"] if f["state"] == rec.F_SENT)
                         e["stalled"] = e.get("stalled", 0) + 1 if sent <= e.get("sent_before", 0) else 0
@@ -523,15 +533,15 @@ class RecordingManager:
                 return
             seconds = self.download_days * 86400
             expires = now + timedelta(seconds=seconds)
-            links = {f["dest"]: s3.presign_get(f"{e['prefix']}/{f['dest']}", seconds, now) for f in e["files"]}
+            links = {f["dest"]: self._link(s3, f"{e['prefix']}/{f['dest']}", seconds, now) for f in e["files"]}
             list_key, index_key = f"{e['prefix']}/links.txt", f"{e['prefix']}/index.html"
             await s3.put(list_key, ("\n".join(links.values()) + "\n").encode(), "text/plain; charset=utf-8")
             page = rec.render_index(
-                e["ref"], e.get("locale") or "pl", e["files"], links, s3.presign_get(list_key, seconds, now),
+                e["ref"], e.get("locale") or "pl", e["files"], links, self._link(s3, list_key, seconds, now),
                 dt_util.as_local(expires).strftime("%d.%m.%Y %H:%M"),
             )
             await s3.put(index_key, page.encode(), "text/html; charset=utf-8")
-            url = s3.presign_get(index_key, seconds, now)
+            url = self._link(s3, index_key, seconds, now)
         except S3Error as err:
             self.last_error = str(err)
             return

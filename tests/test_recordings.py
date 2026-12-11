@@ -503,3 +503,34 @@ async def test_disabled_pipeline_still_keeps_the_journal_and_touches_nothing(has
     session_files(bridges)
     await minutes(hass, freezer, 150)
     assert len(manager.journal) == 1 and bridges.calls == [] and feed.recording_reports == []
+
+
+def test_public_link_is_the_plain_address_with_the_key_quoted():
+    from custom_components.aki_bookings.s3 import public_link
+
+    assert public_link("https://peroro.download/", "nagrania/AB12CD-0f/CAM 1+a.mp4") == "https://peroro.download/nagrania/AB12CD-0f/CAM%201%2Ba.mp4"
+
+
+async def test_with_a_public_address_the_client_gets_plain_links_on_it(hass, entry, lock, feed, bridges, store, freezer):
+    feed.set([booking(recording={"opt_in": True, "status": "none"})])
+    manager = await start(hass, entry, {**OPTIONS, "public_url": "https://peroro.download/"})
+    await minutes(hass, freezer, 30)
+    await take(hass, freezer)
+    session_files(bridges)
+    await minutes(hass, freezer, 100)
+
+    assert [r[1] for r in feed.recording_reports] == ["uploading", "ready"]
+    _ref, _status, url, expires = feed.recording_reports[-1]
+    prefix = manager.find("AB12CD")["prefix"]
+    assert len(prefix.removeprefix("nagrania/AB12CD-")) == 32  # the folder name is the only secret now
+    assert url == f"https://peroro.download/{prefix}/index.html" and expires.startswith("2030-06-10T")
+    page, listing = store.bodies[f"{prefix}/index.html"].decode(), store.bodies[f"{prefix}/links.txt"].decode()
+    assert f'href="https://peroro.download/{prefix}/CAM1_C0001.MP4"' in page and f'href="https://peroro.download/{prefix}/links.txt"' in page
+    assert "X-Amz" not in page + listing and "store.test" not in page + listing
+    assert f"https://peroro.download/{prefix}/iso_083000_Video_1_CAMERA_1.mp4" in listing.splitlines()
+
+    freezer.tick(timedelta(days=7, minutes=1))  # the deletion is what ends the access
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await minutes(hass, freezer, 2)
+    assert not [k for k in store.objects if k.startswith(prefix)]

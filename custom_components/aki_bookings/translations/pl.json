@@ -72,6 +72,7 @@
           "s3_access_key": "Access key ID",
           "s3_secret_key": "Secret access key",
           "s3_root": "Katalog w buckecie",
+          "public_url": "Publiczny adres pobierania",
           "download_days": "Dni na pobranie",
           "delete_sources": "Usuwaj z kart i dysku konsoli po wysyłce"
         },
@@ -81,7 +82,8 @@
           "s3_access_key": "Puste pole zostawia zapisany klucz",
           "s3_secret_key": "Puste pole zostawia zapisany klucz",
           "s3_root": "Każda rezerwacja dostaje własny podkatalog z losowym składnikiem",
-          "download_days": "Po tym czasie pliki są kasowane z bucketu. Podpisane linki nie mogą żyć dłużej niż 7 dni.",
+          "public_url": "Opcjonalne. Publiczny adres bucketu (własna domena w R2), np. https://peroro.download. Gdy ustawiony, klient dostaje zwykłe linki pod tym adresem zamiast podpisanych: pobierze każdy, kto ma link, aż do skasowania katalogu rezerwacji, więc jedyną ochroną jest losowa nazwa katalogu. Puste pole oznacza linki podpisane, które wygasają same.",
+          "download_days": "Po tym czasie pliki są kasowane z bucketu. Podpisane linki nie mogą żyć dłużej niż 7 dni; przy adresie publicznym dostęp kończy dopiero skasowanie.",
           "delete_sources": "Gdy każdy plik sesji jest w buckecie z właściwym rozmiarem, a link został zgłoszony, pliki tej sesji są usuwane z kart kamer i dysku konsoli. Tylko te pliki; nic nie jest formatowane."
         }
       },
@@ -120,6 +122,7 @@
     "error": {
       "storage_incomplete": "Uzupełnij adres, bucket i oba klucze, zanim włączysz obsługę nagrań",
       "storage_refused": "Magazyn odrzucił klucze albo jest nieosiągalny",
+      "public_url_invalid": "Publiczny adres pobierania musi być adresem https:// bez parametrów",
       "bridge_missing": "Brak a74_bridge 0.8.0 lub nowszego (nie ma akcji preset_status)",
       "reference_missing": "Nie ma takiego presetu w bibliotece a74_bridge",
       "thermostat_missing": "Wybierz termostat, zanim to włączysz",

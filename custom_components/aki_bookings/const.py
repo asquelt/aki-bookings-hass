@@ -20,6 +20,7 @@ OPT_S3_BUCKET = "s3_bucket"
 OPT_S3_KEY = "s3_access_key"
 OPT_S3_SECRET = "s3_secret_key"
 OPT_S3_ROOT = "s3_root"
+OPT_PUBLIC_URL = "public_url"  # the bucket's public (custom-domain) address; set: plain links there instead of signed ones
 OPT_DOWNLOAD_DAYS = "download_days"
 OPT_PRESETS_ENABLED = "presets_enabled"
 OPT_PRESET_REFERENCE = "preset_reference"  # a new client's preset starts as a copy of this one

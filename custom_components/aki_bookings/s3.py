@@ -32,6 +32,11 @@ def _q(text: str, safe: str = "") -> str:
     return quote(text, safe=safe + "-_.~")
 
 
+def public_link(base: str, key: str) -> str:
+    """An unsigned link to `key` on the bucket's public address (a custom domain serves the bucket root)."""
+    return f"{base.rstrip('/')}/{_q(key, safe='/')}"
+
+
 class S3:
     def __init__(self, session: aiohttp.ClientSession | None, endpoint: str, bucket: str, access_key: str, secret_key: str, region: str = "auto") -> None:
         parsed = urlparse(endpoint.rstrip("/"))

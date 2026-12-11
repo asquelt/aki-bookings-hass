@@ -73,6 +73,15 @@ async def test_options_steps_keep_each_others_values_and_check_the_storage(hass,
     await step("recordings", {"recordings_enabled": True, "s3_endpoint": "https://acc.r2.cloudflarestorage.com", "s3_bucket": "b", "s3_root": "nagrania", "download_days": 7})
     await hass.async_block_till_done()
     assert entry.options["s3_secret_key"] == "right"  # an empty key field keeps the stored key
+    stored = {"recordings_enabled": True, "s3_endpoint": "https://acc.r2.cloudflarestorage.com", "s3_bucket": "b", "s3_root": "nagrania", "download_days": 7}
+    assert (await step("recordings", {**stored, "public_url": "http://peroro.download"}))["errors"] == {"base": "public_url_invalid"}
+    assert (await step("recordings", {**stored, "public_url": "https://peroro.download/?x=1"}))["errors"] == {"base": "public_url_invalid"}
+    await step("recordings", {**stored, "public_url": " https://peroro.download/ "})
+    await hass.async_block_till_done()
+    assert entry.options["public_url"] == "https://peroro.download"
+    await step("recordings", stored)  # the field emptied: back to signed links
+    await hass.async_block_till_done()
+    assert entry.options["public_url"] == ""
     await step("codes", {"dry_run": True, "dry_run_report": False, "scan_interval": 300.0, "slot_limit": 8.0})
     await hass.async_block_till_done()
     assert entry.options["dry_run"] is True and entry.options["recordings_enabled"] is True and entry.options["scan_interval"] == 300
